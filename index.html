@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PerangkatAjar SMA - Kurikulum Merdeka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #BFE3FF 0%, #E3D4FF 50%, #FFC7DC 100%);
+      min-height: 100vh;
+      transition: background 0.3s ease;
+    }
+    html.dark body {
+      background: linear-gradient(135deg, #0F1B33 0%, #2A1B3D 50%, #4A1E3F 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.06);
+    }
+    html.dark .glass-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+    .btn-primary {
+      background: linear-gradient(to right, #5BB5F0, #FF7BAC);
+      color: #fff;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(91, 181, 240, 0.25);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover { opacity: 0.95; }
+    .btn-primary:active { transform: scale(0.96); }
+    .input-field {
+      width: 100%;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      color: #1e293b;
+      outline: none;
+    }
+    .input-field:focus { box-shadow: 0 0 0 2px #5BB5F0; }
+    html.dark .input-field {
+      background: rgba(30, 41, 59, 0.7);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+    }
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .glass-card { background: #fff !important; border: none !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl items-center gap-2">
+    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI & DATA AWAL (Sesuai PerangkatAjar SMA)
+    // =========================================================================
+    const APP_CONFIG = { name: 'PerangkatAjar SMA', defaultLang: 'id' };
+
+    const I18N = {
+      id: {
+        dashboard: 'Dashboard', profil: 'Profil Guru', kalender: 'Kalender & Minggu Efektif',
+        prota: 'Program Tahunan (Prota)', promes: 'Program Semester (Promes)',
+        atp: 'Alur Tujuan Pembelajaran', modulAjar: 'Modul Ajar', bahanAjar: 'Bahan Ajar',
+        bankSoal: 'Bank Soal', asesmen: 'Asesmen', daftarNilai: 'Daftar Nilai',
+        adminCp: 'Admin Data CP', pengaturan: 'Pengaturan', welcome: 'Selamat Datang',
+        savedDocs: 'Dokumen Tersimpan', effectiveWeeks: 'Minggu Efektif',
+        totalQuestions: 'Total Bank Soal', totalStudents: 'Total Siswa',
+        quickShortcuts: 'Pintasan Modul', generateAI: 'Buat Otomatis (AI)',
+        printPdf: 'Cetak / PDF', exportCsv: 'Unduh Excel (CSV)', save: 'Simpan Perubahan',
+        saved: 'Tersimpan!', add: 'Tambah Baris', lightMode: 'Mode Terang',
+        darkMode: 'Mode Gelap', language: 'Bahasa',
+        schoolHeader: 'PEMERINTAH PROVINSI / DINAS PENDIDIKAN',
+        principal: 'Kepala Sekolah', teacher: 'Guru Mata Pelajaran', nip: 'NIP'
+      },
+      en: {
+        dashboard: 'Dashboard', profil: 'Teacher Profile', kalender: 'Academic Calendar',
+        prota: 'Annual Program (Prota)', promes: 'Semester Program (Promes)',
+        atp: 'Learning Objectives Flow', modulAjar: 'Teaching Module', bahanAjar: 'Teaching Materials',
+        bankSoal: 'Question Bank', asesmen: 'Assessment', daftarNilai: 'Gradebook',
+        adminCp: 'Admin CP Data', pengaturan: 'Settings', welcome: 'Welcome Back',
+        savedDocs: 'Saved Documents', effectiveWeeks: 'Effective Weeks',
+        totalQuestions: 'Question Bank', totalStudents: 'Total Students',
+        quickShortcuts: 'Module Shortcuts', generateAI: 'Auto Generate (AI)',
+        printPdf: 'Print / PDF', exportCsv: 'Download Excel (CSV)', save: 'Save Changes',
+        saved: 'Saved!', add: 'Add Row', lightMode: 'Light Mode',
+        darkMode: 'Dark Mode', language: 'Language',
+        schoolHeader: 'PROVINCIAL GOVERNMENT / EDUCATION OFFICE',
+        principal: 'Principal', teacher: 'Subject Teacher', nip: 'NIP'
+      }
+    };
+
+    const state = {
+      darkMode: false,
+      lang: APP_CONFIG.defaultLang,
+      activeMenu: 'dashboard',
+      mobileMenuOpen: false,
+      jpPerWeek: 4,
+      modulFormat: 'inti',
+      weights: { formatif: 30, sumatif: 40, pts: 15, pas: 15 },
+      profile: {
+        fullName: 'Budi Santoso, S.Pd., M.Pd.',
+        nip: '19870512 201201 1 004',
+        schoolName: 'SMA Negeri 1 Ambon',
+        city: 'Ambon',
+        principalName: 'Drs. Hendra Wijaya, M.Si.',
+        principalNip: '19690820 199512 1 002',
+        subject: 'Matematika',
+        phaseClass: 'Fase E / Kelas X',
+        academicYear: '2025/2026',
+      },
+      cpList: [
+        { id: 'cp-1', code: 'MAT-E-01', subject: 'Matematika', phase: 'E', element: 'Bilangan', text: '[CONTOH] Peserta didik dapat menggeneralisasi sifat-sifat bilangan berpangkat (termasuk bilangan pangkat pecahan) serta menerapkannya dalam penyelesaian masalah.', source: 'contoh' },
+        { id: 'cp-2', code: 'MAT-F-01', subject: 'Matematika', phase: 'F', element: 'Aljabar dan Fungsi', text: '[CONTOH] Peserta didik dapat menentukan fungsi invers, komposisi fungsi, dan transformasi fungsi untuk memodelkan situasi dunia nyata.', source: 'contoh' },
+        { id: 'cp-3', code: 'IND-E-01', subject: 'Bahasa Indonesia', phase: 'E', element: 'Menyimak', text: '[CONTOH] Peserta didik mampu mengevaluasi dan mengkreasi informasi berupa gagasan, pikiran, perasaan, atau pandangan dari berbagai jenis teks yang disimak.', source: 'contoh' },
+        { id: 'cp-4', code: 'INF-E-01', subject: 'Informatika', phase: 'E', element: 'Berpikir Komputasional', text: '[CONTOH] Peserta didik mampu menerapkan strategi algoritmik standar untuk menghasilkan beberapa solusi persoalan dengan data diskrit bervolume tidak kecil.', source: 'contoh' },
+      ],
+      prota: [
+        { id: 1, semester: 1, element: 'Bilangan', tp: 'Menerapkan sifat-sifat eksponen dan logaritma', jp: 16 },
+        { id: 2, semester: 1, element: 'Aljabar & Fungsi', tp: 'Menyelesaikan sistem persamaan linear tiga variabel', jp: 14 },
+        { id: 3, semester: 1, element: 'Geometri', tp: 'Menerapkan perbandingan trigonometri pada segitiga siku-siku', jp: 18 },
+        { id: 4, semester: 2, element: 'Analisis Data', tp: 'Menyajikan dan menginterpretasi data statistik', jp: 16 },
+        { id: 5, semester: 2, element: 'Peluang', tp: 'Menentukan peluang kejadian majemuk dan bersyarat', jp: 14 },
+      ],
+      calendarMonths: [
+        { month: 'Juli', totalWeeks: 4, nonEffective: 2, note: 'Libur Semester & MPLS' },
+        { month: 'Agustus', totalWeeks: 4, nonEffective: 0, note: '' },
+        { month: 'September', totalWeeks: 5, nonEffective: 1, note: 'Asesmen Tengah Semester (PTS)' },
+        { month: 'Oktober', totalWeeks: 4, nonEffective: 0, note: '' },
+        { month: 'November', totalWeeks: 4, nonEffective: 0, note: '' },
+        { month: 'Desember', totalWeeks: 5, nonEffective: 3, note: 'PAS, Pengolahan Nilai & Libur' },
+      ],
+      questions: [
+        { id: 'q1', subject: 'Matematika', phase: 'E', tp: 'Eksponen', level: 'C2', type: 'pg', text: 'Hasil dari 2^3 × 2^4 adalah ...', key: 'A (2^7)' },
+        { id: 'q2', subject: 'Matematika', phase: 'E', tp: 'SPLTV', level: 'C4', type: 'uraian', text: 'Sebuah toko menjual 2 buku dan 1 pena seharga Rp15.000. Jika harga 1 buku Rp5.000, tentukan harga 1 pena!', key: 'Rp5.000' },
+      ],
+      students: [
+        { id: 's1', nis: '25001', name: 'Aulia Rahman', formatif: 85, sumatif: 88, pts: 82, pas: 86 },
+        { id: 's2', nis: '25002', name: 'Clara Pattinasarany', formatif: 92, sumatif: 90, pts: 94, pas: 91 },
+        { id: 's3', nis: '25003', name: 'Dimas Prasetyo', formatif: 74, sumatif: 76, pts: 70, pas: 75 },
+        { id: 's4', nis: '25004', name: 'Fajar Hidayat', formatif: 80, sumatif: 84, pts: 78, pas: 82 },
+      ],
+      modulData: {
+        topik: 'Sifat-Sifat Eksponen & Aplikasinya',
+        alokasi: '4 JP (2 Pertemuan)',
+        model: 'Problem Based Learning (PBL)',
+        profilLulusan: 'Bernalar Kritis, Mandiri, Gotong Royong',
+        kompetensiAwal: 'Peserta didik memahami operasi perkalian bilangan bulat.',
+        pemahamanBermakna: 'Eksponen membantu memodelkan pertumbuhan populasi dan bunga majemuk dalam kehidupan nyata.',
+        pertanyaanPemantik: 'Jika selembar kertas dilipat 42 kali, kira-kira setinggi apakah lipatan tersebut?',
+        pembuka: 'Salam, doa, apersepsi dengan masalah pelipatan kertas, dan penyampaian tujuan pembelajaran.',
+        inti: 'Orientasi masalah, pengorganisasian kelompok, diskusi LKPD sifat eksponen, presentasi hasil, dan konfirmasi guru.',
+        penutup: 'Refleksi bersama, kesimpulan, umpan balik, dan informasi pertemuan berikutnya.',
+        asesmen: 'Asesmen formatif (observasi & kuis singkat) serta sumatif (soal uraian kontekstual).',
+      },
+      bahanAjar: {
+        judul: 'Ringkasan Materi & LKPD Eksponen',
+        ringkasan: 'Bilangan berpangkat (eksponen) adalah bentuk perkalian berulang suatu bilangan dengan dirinya sendiri sebanyak n kali.\nSifat utama:\n1. a^m × a^n = a^(m+n)\n2. a^m / a^n = a^(m-n)\n3. (a^m)^n = a^(m×n)',
+        lkpd: 'Tugas Kelompok:\n1. Lipat kertas menjadi 2 bagian, catat jumlah bidang yang terbentuk.\n2. Lakukan hingga lipatan ke-5 dan buat tabel.\n3. Rumuskan pola umumnya dalam bentuk eksponen!',
+        bacaan: 'Referensi: Buku Matematika SMA Kelas X Kemendikdasmen & Artikel Pertumbuhan Eksponensial.',
+      },
+      asesmenList: [
+        { id: 1, jenis: 'Formatif', tp: 'Menerapkan sifat eksponen', instrumen: 'Lembar Observasi Diskusi & Kuis 5 Soal', kriteria: 'Ketepatan langkah & kerja sama kelompok' },
+        { id: 2, jenis: 'Sumatif', tp: 'Menyelesaikan masalah kontekstual eksponen', instrumen: 'Tes Tertulis Uraian (4 Soal)', kriteria: 'Skor minimal KKTP 75' },
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getCalendarStats() {
+      const totalWeeks = state.calendarMonths.reduce((a, m) => a + Number(m.totalWeeks || 0), 0);
+      const nonEffective = state.calendarMonths.reduce((a, m) => a + Number(m.nonEffective || 0), 0);
+      const effectiveWeeks = Math.max(0, totalWeeks - nonEffective);
+      return { totalWeeks, nonEffective, effectiveWeeks, totalJp: effectiveWeeks * Number(state.jpPerWeek || 0) };
+    }
+
+    function exportToCSV(filename, headers, rows) {
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportToHTML(filename, docTitle, bodyHtml) {
+      const p = state.profile;
+      const t = I18N[state.lang];
+      const dateStr = new Date().toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+      const fullHtml = `<!DOCTYPE html>
+<html lang="${state.lang}">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(docTitle)} - ${escapeHtml(p.schoolName)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 28px; color: #1e293b; font-size: 13px; line-height: 1.5; }
+    .kop { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 18px; text-align: center; }
+    .kop h2 { margin: 2px 0; font-size: 18px; text-transform: uppercase; }
+    .kop p { margin: 2px 0; font-size: 12px; color: #475569; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { border: 1px solid #94a3b8; padding: 7px 9px; text-align: left; }
+    th { background: #f1f5f9; font-weight: bold; }
+    .text-center { text-align: center; }
+    .section { margin-bottom: 12px; }
+    .section strong { display: block; margin-bottom: 2px; color: #0f172a; }
+    .sig { display: flex; justify-content: space-between; margin-top: 40px; text-align: center; }
+    .sig div { width: 45%; }
+    .space { height: 55px; }
+    .underline { text-decoration: underline; font-weight: bold; }
+    @media print { body { margin: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="kop">
+    <p>${t.schoolHeader}</p>
+    <h2>${escapeHtml(p.schoolName)}</h2>
+    <p>${escapeHtml(p.city)} • ${escapeHtml(p.subject)} • ${escapeHtml(p.phaseClass)} • TA ${escapeHtml(p.academicYear)}</p>
+    <h3 style="margin-top:10px;text-transform:uppercase;">${escapeHtml(docTitle)}</h3>
+  </div>
+  ${bodyHtml}
+  <div class="sig">
+    <div><p>Mengetahui,<br>${t.principal}</p><div class="space"></div><p class="underline">${escapeHtml(p.principalName)}</p><p>${t.nip}. ${escapeHtml(p.principalNip || '-')}</p></div>
+    <div><p>${escapeHtml(p.city)}, ${dateStr}<br>${t.teacher}</p><div class="space"></div><p class="underline">${escapeHtml(p.fullName)}</p><p>${t.nip}. ${escapeHtml(p.nip || '-')}</p></div>
+  </div>
+</body>
+</html>`;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function getMenuItems() {
+      const t = I18N[state.lang];
+      return [
+        { id: 'dashboard', label: t.dashboard, icon: 'layout-dashboard' },
+        { id: 'profil', label: t.profil, icon: 'user' },
+        { id: 'kalender', label: t.kalender, icon: 'calendar-days' },
+        { id: 'prota', label: t.prota, icon: 'table-2' },
+        { id: 'promes', label: t.promes, icon: 'calendar-days' },
+        { id: 'atp', label: t.atp, icon: 'git-branch' },
+        { id: 'modul-ajar', label: t.modulAjar, icon: 'book-open' },
+        { id: 'bahan-ajar', label: t.bahanAjar, icon: 'file-text' },
+        { id: 'bank-soal', label: t.bankSoal, icon: 'help-circle' },
+        { id: 'asesmen', label: t.asesmen, icon: 'clipboard-check' },
+        { id: 'daftar-nilai', label: t.daftarNilai, icon: 'graduation-cap' },
+        { id: 'admin-cp', label: t.adminCp, icon: 'shield-check' },
+        { id: 'pengaturan', label: t.pengaturan, icon: 'settings' },
+      ];
+    }
+
+    function renderDocHeader(title, subtitle = '') {
+      const p = state.profile;
+      const t = I18N[state.lang];
+      return `
+        <div class="border-b-2 border-slate-700/60 pb-3 mb-4 text-center">
+          <p class="text-xs font-semibold tracking-wider uppercase opacity-75">${t.schoolHeader}</p>
+          <h3 class="text-lg font-bold uppercase tracking-wide">${escapeHtml(p.schoolName)}</h3>
+          <p class="text-xs opacity-75">${escapeHtml(p.city)} • ${escapeHtml(p.subject)} • ${escapeHtml(p.phaseClass)} • TA ${escapeHtml(p.academicYear)}</p>
+          <div class="mt-3 pt-2 border-t border-slate-400/40">
+            <h4 class="text-base font-bold uppercase">${escapeHtml(title)}</h4>
+            ${subtitle ? `<p class="text-xs opacity-80">${escapeHtml(subtitle)}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDocSignature() {
+      const p = state.profile;
+      const t = I18N[state.lang];
+      const dateStr = new Date().toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8 pt-4 text-xs sm:text-sm">
+          <div class="text-center">
+            <p>Mengetahui,</p><p>${t.principal}</p><div class="h-14"></div>
+            <p class="font-bold underline">${escapeHtml(p.principalName)}</p>
+            <p class="opacity-75">${t.nip}. ${escapeHtml(p.principalNip || '-')}</p>
+          </div>
+          <div class="text-center">
+            <p>${escapeHtml(p.city)}, ${dateStr}</p><p>${t.teacher}</p><div class="h-14"></div>
+            <p class="font-bold underline">${escapeHtml(p.fullName)}</p>
+            <p class="opacity-75">${t.nip}. ${escapeHtml(p.nip || '-')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER HALAMAN
+    // =========================================================================
+    function renderPageContent() {
+      const t = I18N[state.lang];
+      const p = state.profile;
+      const calStats = getCalendarStats();
+      const menuItems = getMenuItems();
+
+      switch (state.activeMenu) {
+        case 'dashboard':
+          return `
+            <div class="space-y-6">
+              <div class="rounded-3xl p-6 glass-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <p class="text-sm opacity-75">${t.welcome},</p>
+                  <h1 class="text-2xl sm:text-3xl font-bold mt-1">${escapeHtml(p.fullName)}</h1>
+                  <p class="text-sm opacity-80 mt-1">${escapeHtml(p.schoolName)} • ${escapeHtml(p.subject)} (${escapeHtml(p.phaseClass)})</p>
+                </div>
+                <button onclick="setMenu('modul-ajar')" class="px-5 py-3 rounded-2xl flex items-center gap-2 self-start btn-primary">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> Buat Modul Ajar
+                </button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                ${[
+                  { label: t.savedDocs, val: state.prota.length + state.asesmenList.length + 2, icon: 'file-text', color: 'text-sky-500' },
+                  { label: t.effectiveWeeks, val: calStats.effectiveWeeks + ' mgg', icon: 'calendar-days', color: 'text-purple-500' },
+                  { label: t.totalQuestions, val: state.questions.length, icon: 'help-circle', color: 'text-pink-500' },
+                  { label: t.totalStudents, val: state.students.length, icon: 'graduation-cap', color: 'text-emerald-500' },
+                ].map(s => `
+                  <div class="rounded-2xl p-4 sm:p-5 glass-card">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs sm:text-sm opacity-75">${s.label}</span>
+                      <i data-lucide="${s.icon}" class="w-5 h-5 ${s.color}"></i>
+                    </div>
+                    <p class="text-2xl sm:text-3xl font-bold mt-2">${s.val}</p>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="rounded-3xl p-6 glass-card">
+                <h2 class="text-lg font-bold mb-4">${t.quickShortcuts}</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  ${menuItems.filter(m => !['dashboard', 'pengaturan'].includes(m.id)).map(item => `
+                    <button onclick="setMenu('${item.id}')" class="p-4 rounded-2xl text-left transition-all hover:scale-[1.02] flex flex-col gap-2 bg-white/60 dark:bg-white/5 hover:bg-white/90 dark:hover:bg-white/10 border border-white/30">
+                      <i data-lucide="${item.icon}" class="w-5 h-5 text-[#5BB5F0]"></i>
+                      <span class="text-sm font-semibold">${item.label}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 'profil':
+          const fields = [
+            ['fullName', 'Nama Lengkap Guru'], ['nip', 'NIP (Opsional)'], ['schoolName', 'Nama Sekolah'],
+            ['city', 'Kota / Kabupaten'], ['principalName', 'Nama Kepala Sekolah'], ['principalNip', 'NIP Kepala Sekolah'],
+            ['subject', 'Mata Pelajaran'], ['phaseClass', 'Fase / Kelas'], ['academicYear', 'Tahun Ajaran']
+          ];
+          return `
+            <div class="rounded-3xl p-6 glass-card max-w-3xl">
+              <h2 class="text-xl font-bold mb-1">${t.profil}</h2>
+              <p class="text-sm opacity-75 mb-5">Data ini otomatis masuk ke kop sekolah dan blok tanda tangan seluruh dokumen ekspor.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${fields.map(([k, label]) => `
+                  <div>
+                    <label class="block text-xs font-medium mb-1 opacity-80">${label}</label>
+                    <input type="text" class="input-field" value="${escapeHtml(p[k])}" oninput="state.profile['${k}'] = this.value" />
+                  </div>
+                `).join('')}
+              </div>
+              <button onclick="showToast(I18N[state.lang].saved)" class="mt-6 px-5 py-2.5 rounded-xl flex items-center gap-2 btn-primary">
+                <i data-lucide="save" class="w-4 h-4"></i> ${t.save}
+              </button>
+            </div>
+          `;
+
+        case 'kalender':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                <div>
+                  <h2 class="text-xl font-bold">${t.kalender}</h2>
+                  <p class="text-sm opacity-75">Terhubung otomatis dengan perhitungan Promes.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <label class="text-xs font-medium">JP per Minggu:</label>
+                  <input type="number" min="1" max="12" value="${state.jpPerWeek}" onchange="state.jpPerWeek = Number(this.value); render()" class="input-field w-20 text-center font-bold" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 mb-5">
+                <div class="rounded-2xl p-4 bg-sky-500/15 border border-sky-400/30 text-center"><p class="text-xs opacity-80">Total Minggu</p><p class="text-2xl font-bold">${calStats.totalWeeks}</p></div>
+                <div class="rounded-2xl p-4 bg-pink-500/15 border border-pink-400/30 text-center"><p class="text-xs opacity-80">Tidak Efektif</p><p class="text-2xl font-bold">${calStats.nonEffective}</p></div>
+                <div class="rounded-2xl p-4 bg-emerald-500/15 border border-emerald-400/30 text-center"><p class="text-xs opacity-80">Efektif / Total JP</p><p class="text-2xl font-bold">${calStats.effectiveWeeks} / ${calStats.totalJp} JP</p></div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse min-w-[600px]">
+                  <thead><tr class="border-b border-slate-400/30 text-left">
+                    <th class="py-2 px-3">Bulan</th><th class="py-2 px-3 text-center">Jml Minggu</th><th class="py-2 px-3 text-center">Tidak Efektif</th><th class="py-2 px-3 text-center">Efektif</th><th class="py-2 px-3">Keterangan</th>
+                  </tr></thead>
+                  <tbody>
+                    ${state.calendarMonths.map((m, i) => `
+                      <tr class="border-b border-slate-400/15">
+                        <td class="py-2 px-3 font-medium">${m.month}</td>
+                        <td class="py-2 px-3 text-center"><input type="number" value="${m.totalWeeks}" onchange="state.calendarMonths[${i}].totalWeeks=Number(this.value); render()" class="input-field w-16 text-center mx-auto"/></td>
+                        <td class="py-2 px-3 text-center"><input type="number" value="${m.nonEffective}" onchange="state.calendarMonths[${i}].nonEffective=Number(this.value); render()" class="input-field w-16 text-center mx-auto"/></td>
+                        <td class="py-2 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">${Math.max(0, m.totalWeeks - m.nonEffective)}</td>
+                        <td class="py-2 px-3"><input type="text" value="${escapeHtml(m.note)}" oninput="state.calendarMonths[${i}].note=this.value" class="input-field"/></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+
+        case 'prota':
+          const totalProtaJp = state.prota.reduce((a, b) => a + Number(b.jp || 0), 0);
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
+                <h2 class="text-xl font-bold">${t.prota}</h2>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="addProta()" class="px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> ${t.add}</button>
+                  <button onclick="downloadProtaCSV()" class="px-3 py-2 rounded-xl text-xs bg-emerald-500 text-white flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> ${t.exportCsv}</button>
+                  <button onclick="downloadProtaHTML()" class="px-3 py-2 rounded-xl text-xs bg-sky-500 text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Unduh HTML</button>
+                  <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> ${t.printPdf}</button>
+                </div>
+              </div>
+              ${renderDocHeader('PROGRAM TAHUNAN (PROTA)')}
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse min-w-[600px]">
+                  <thead><tr class="border-b border-slate-400/30 text-left">
+                    <th class="py-2 px-2 w-20">Semester</th><th class="py-2 px-2 w-40">Elemen / Materi</th><th class="py-2 px-2">Tujuan Pembelajaran (TP)</th><th class="py-2 px-2 w-20 text-center">JP</th><th class="py-2 px-2 w-12 no-print"></th>
+                  </tr></thead>
+                  <tbody>
+                    ${state.prota.map((r, i) => `
+                      <tr class="border-b border-slate-400/15">
+                        <td class="py-2 px-2"><select onchange="state.prota[${i}].semester=Number(this.value)" class="input-field"><option value="1" ${r.semester===1?'selected':''}>1</option><option value="2" ${r.semester===2?'selected':''}>2</option></select></td>
+                        <td class="py-2 px-2"><input value="${escapeHtml(r.element)}" oninput="state.prota[${i}].element=this.value" class="input-field"/></td>
+                        <td class="py-2 px-2"><input value="${escapeHtml(r.tp)}" oninput="state.prota[${i}].tp=this.value" class="input-field"/></td>
+                        <td class="py-2 px-2"><input type="number" value="${r.jp}" onchange="state.prota[${i}].jp=Number(this.value); render()" class="input-field text-center"/></td>
+                        <td class="py-2 px-2 text-center no-print"><button onclick="state.prota.splice(${i},1); render()" class="text-rose-500 p-1.5 rounded-lg hover:bg-rose-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                  <tfoot><tr class="font-bold border-t-2 border-slate-400/40"><td colspan="3" class="py-3 px-2 text-right">Total Alokasi Waktu Tahunan:</td><td class="py-3 px-2 text-center">${totalProtaJp} JP</td><td></td></tr></tfoot>
+                </table>
+              </div>
+              ${renderDocSignature()}
+            </div>
+          `;
+
+        case 'promes':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+                <div>
+                  <h2 class="text-xl font-bold">${t.promes}</h2>
+                  <p class="text-xs opacity-75">Otomatis merujuk Kalender Pendidikan (${calStats.effectiveWeeks} minggu efektif × ${state.jpPerWeek} JP = ${calStats.totalJp} JP)</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="downloadPromesHTML()" class="px-3 py-2 rounded-xl text-xs bg-sky-500 text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Unduh HTML</button>
+                  <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> ${t.printPdf}</button>
+                </div>
+              </div>
+              ${renderDocHeader('PROGRAM SEMESTER (PROMES) - SEMESTER 1')}
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse min-w-[700px]">
+                  <thead><tr class="border-b border-slate-400/30">
+                    <th class="py-2 px-2 text-left">Tujuan Pembelajaran (TP)</th><th class="py-2 px-2 text-center w-14">JP</th>
+                    ${state.calendarMonths.map(m => `<th class="py-2 px-2 text-center border-l border-slate-400/20">${m.month} (${Math.max(0, m.totalWeeks - m.nonEffective)} mgg)</th>`).join('')}
+                  </tr></thead>
+                  <tbody>
+                    ${state.prota.filter(x => x.semester === 1).map((row, idx) => `
+                      <tr class="border-b border-slate-400/15">
+                        <td class="py-2.5 px-2 font-medium">${escapeHtml(row.tp)}</td>
+                        <td class="py-2.5 px-2 text-center font-bold">${row.jp}</td>
+                        ${state.calendarMonths.map((m, mIdx) => {
+                          const assigned = (idx===0 && mIdx<=1) || (idx===1 && (mIdx===2||mIdx===3)) || (idx===2 && mIdx>=4);
+                          return `<td class="py-2 px-2 text-center border-l border-slate-400/20">${assigned ? `<span class="inline-block px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-700 dark:text-sky-300 font-semibold">${Math.ceil(row.jp/2)} JP</span>` : '<span class="opacity-25">-</span>'}</td>`;
+                        }).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              ${renderDocSignature()}
+            </div>
+          `;
+
+        case 'atp':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+                <h2 class="text-xl font-bold">${t.atp}</h2>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="downloadAtpHTML()" class="px-3 py-2 rounded-xl text-xs bg-sky-500 text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Unduh HTML</button>
+                  <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> ${t.printPdf}</button>
+                </div>
+              </div>
+              ${renderDocHeader('PEMETAAN ALUR TUJUAN PEMBELAJARAN (ATP)')}
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse min-w-[700px]">
+                  <thead><tr class="border-b border-slate-400/30 text-left">
+                    <th class="py-2 px-3">Kode</th><th class="py-2 px-3">Elemen</th><th class="py-2 px-3">Capaian Pembelajaran (CP)</th><th class="py-2 px-3">Status Sumber</th>
+                  </tr></thead>
+                  <tbody>
+                    ${state.cpList.map(cp => `
+                      <tr class="border-b border-slate-400/15">
+                        <td class="py-3 px-3 font-mono text-xs font-bold">${cp.code}</td>
+                        <td class="py-3 px-3 font-medium">${cp.element}</td>
+                        <td class="py-3 px-3 text-xs leading-relaxed">${escapeHtml(cp.text)}</td>
+                        <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300 uppercase">${cp.source}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              ${renderDocSignature()}
+            </div>
+          `;
+
+        case 'modul-ajar':
+          const mFields = [
+            ['topik', 'Topik / Materi Pokok'], ['alokasi', 'Alokasi Waktu'], ['model', 'Model Pembelajaran'],
+            ['profilLulusan', 'Dimensi Profil Lulusan / Pancasila'], ['kompetensiAwal', 'Kompetensi Awal'],
+            ['pemahamanBermakna', 'Pemahaman Bermakna'], ['pertanyaanPemantik', 'Pertanyaan Pemantik'],
+            ['pembuka', 'Kegiatan Pendahuluan'], ['inti', 'Kegiatan Inti'], ['penutup', 'Kegiatan Penutup & Refleksi'],
+            ['asesmen', 'Rancangan Asesmen']
+          ];
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
+                <div>
+                  <h2 class="text-xl font-bold">${t.modulAjar}</h2>
+                  <div class="flex flex-wrap gap-2 mt-2">
+                    ${[['inti','Komponen Inti'],['deep_learning','Pembelajaran Mendalam (Deep Learning)'],['kustom','Template Kustom']].map(([id, lbl]) => `
+                      <button onclick="state.modulFormat='${id}'; render()" class="px-3 py-1.5 rounded-xl text-xs font-medium border ${state.modulFormat===id?'bg-[#5BB5F0] text-white border-transparent':'border-slate-400/30 opacity-80'}">${lbl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="generateModulAI()" class="px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 btn-primary"><i data-lucide="sparkles" class="w-4 h-4"></i> ${t.generateAI}</button>
+                  <button onclick="downloadModulHTML()" class="px-3 py-2 rounded-xl text-xs bg-sky-500 text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Unduh HTML</button>
+                  <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> ${t.printPdf}</button>
+                </div>
+              </div>
+              ${renderDocHeader(`MODUL AJAR (${state.modulFormat==='deep_learning'?'DEEP LEARNING':state.modulFormat.toUpperCase()})`, state.modulData.topik)}
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${mFields.map(([k, lbl]) => `
+                  <div class="${(k==='inti'||k==='asesmen')?'md:col-span-2':''}">
+                    <label class="block text-xs font-semibold mb-1 opacity-80">${lbl}</label>
+                    <textarea rows="${k==='inti'?4:2}" oninput="state.modulData['${k}']=this.value" class="input-field">${escapeHtml(state.modulData[k])}</textarea>
+                  </div>
+                `).join('')}
+              </div>
+              ${renderDocSignature()}
+            </div>
+          `;
+
+        case 'bahan-ajar':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+                <h2 class="text-xl font-bold">${t.bahanAjar}</h2>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="downloadBahanHTML()" class="px-3 py-2 rounded-xl text-xs bg-sky-500 text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Unduh HTML</button>
+                  <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs bg-slate-700 text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> ${t.printPdf}</button>
+                </div>
+              </div>
+              <div class="space-y-4">
+                <div><label class="block text-xs font-semibold mb-1">Judul Bahan Ajar</label><input value="${escapeHtml(state.bahanAjar.judul)}" oninput="state.bahanAjar.judul=this.value" class="input-field"/></div>
+                <div><label class="block text-xs font-semibold mb-1">Ringkasan Materi</label><textarea rows="5" oninput="state.bahanAjar.ringkasan=this.value" class="input-field">${escapeHtml(state.bahanAjar.ringkasan)}</textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">LKPD (Lembar Kerja Peserta Didik)</label><textarea rows="4" oninput="state.bahanAjar.lkpd=this.value" class="input-field">${escapeHtml(state.bahanAjar.lkpd)}</textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">Bahan Bacaan / Referensi</label><input value="${escapeHtml(state.bahanAjar.bacaan)}" oninput="state.bahanAjar.bacaan=this.value" class="input-field"/></div>
+              </div>
+            </div>
+          `;
+
+        case 'bank-soal':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <h2 class="text-xl font-bold">${t.bankSoal}</h2>
+                <button onclick="addQuestion()" class="px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Soal</button>
+              </div>
+              <div class="space-y-4">
+                ${state.questions.map((q, i) => `
+                  <div class="p-4 rounded-2xl bg-white/40 dark:bg-slate-800/50 border border-white/30">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-700 dark:text-sky-300 uppercase">${q.type}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300">${q.level}</span>
+                      </div>
+                      <button onclick="state.questions.splice(${i},1); render()" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                    <textarea rows="2" oninput="state.questions[${i}].text=this.value" class="input-field">${escapeHtml(q.text)}</textarea>
+                    <div class="mt-2 flex items-center gap-2 text-xs">
+                      <span class="font-semibold">Kunci Jawaban:</span>
+                      <input value="${escapeHtml(q.key)}" oninput="state.questions[${i}].key=this.value" class="input-field py-1 max-w-xs"/>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        case 'asesmen':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <h2 class="text-xl font-bold mb-4">${t.asesmen}</h2>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse min-w-[600px]">
+                  <thead><tr class="border-b border-slate-400/30 text-left">
+                    <th class="py-2 px-3">Jenis</th><th class="py-2 px-3">Tujuan Pembelajaran</th><th class="py-2 px-3">Instrumen</th><th class="py-2 px-3">Kriteria / Rubrik</th>
+                  </tr></thead>
+                  <tbody>
+                    ${state.asesmenList.map(a => `
+                      <tr class="border-b border-slate-400/15">
+                        <td class="py-3 px-3 font-semibold">${a.jenis}</td><td class="py-3 px-3">${a.tp}</td><td class="py-3 px-3">${a.instrumen}</td><td class="py-3 px-3">${a.kriteria}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+
+        case 'daftar-nilai':
+          const w = state.weights;
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+                <div>
+                  <h2 class="text-xl font-bold">${t.daftarNilai}</h2>
+                  <p class="text-xs opacity-75">Bobot: Formatif ${w.formatif}% • Sumatif ${w.sumatif}% • PTS ${w.pts}% • PAS ${w.pas}%</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="downloadNilaiCSV()" class="px-3 py-2 rounded-xl text-xs bg-emerald-500 text-white flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> ${t.exportCsv}</button>
+                  <button onclick="downloadNilaiHTML()" class="px-3 py-2 rounded-xl text-xs bg-sky-500 text-white flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> Unduh HTML</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse min-w-[650px]">
+                  <thead><tr class="border-b border-slate-400/30 text-left">
+                    <th class="py-2 px-2">NIS</th><th class="py-2 px-2">Nama Siswa</th><th class="py-2 px-2 text-center">Formatif</th><th class="py-2 px-2 text-center">Sumatif</th><th class="py-2 px-2 text-center">PTS</th><th class="py-2 px-2 text-center">PAS</th><th class="py-2 px-2 text-center">Nilai Akhir</th><th class="py-2 px-2 text-center">Status TP</th>
+                  </tr></thead>
+                  <tbody>
+                    ${state.students.map((s, i) => {
+                      const na = ((s.formatif*w.formatif + s.sumatif*w.sumatif + s.pts*w.pts + s.pas*w.pas)/100).toFixed(1);
+                      const tuntas = Number(na) >= 75;
+                      return `
+                        <tr class="border-b border-slate-400/15">
+                          <td class="py-2 px-2 font-mono text-xs">${s.nis}</td>
+                          <td class="py-2 px-2 font-medium">${escapeHtml(s.name)}</td>
+                          ${['formatif','sumatif','pts','pas'].map(k => `<td class="py-2 px-2 text-center"><input type="number" value="${s[k]}" onchange="state.students[${i}]['${k}']=Number(this.value); render()" class="input-field w-16 text-center mx-auto"/></td>`).join('')}
+                          <td class="py-2 px-2 text-center font-bold">${na}</td>
+                          <td class="py-2 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${tuntas?'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300':'bg-rose-500/20 text-rose-700 dark:text-rose-300'}">${tuntas?'Tercapai':'Remedial'}</span></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+
+        case 'admin-cp':
+          return `
+            <div class="rounded-3xl p-6 glass-card">
+              <h2 class="text-xl font-bold mb-1">${t.adminCp}</h2>
+              <p class="text-sm opacity-75 mb-4">Semua data awal diberi penanda <strong>contoh</strong>. Admin dapat memperbarui atau mengimpor CP resmi dari Kemendikdasmen/BSKAP.</p>
+              <div class="space-y-3">
+                ${state.cpList.map(cp => `
+                  <div class="p-4 rounded-2xl bg-white/40 dark:bg-slate-800/50 border border-white/30">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-sm">${cp.code} — ${cp.subject} (Fase ${cp.phase})</span>
+                      <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 uppercase font-semibold">${cp.source}</span>
+                    </div>
+                    <p class="text-xs opacity-90">${escapeHtml(cp.text)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+        case 'pengaturan':
+          return `
+            <div class="rounded-3xl p-6 glass-card max-w-xl space-y-5">
+              <h2 class="text-xl font-bold">${t.pengaturan}</h2>
+              <div class="flex items-center justify-between">
+                <div><p class="font-semibold text-sm">${t.language}</p><p class="text-xs opacity-75">Indonesia / English</p></div>
+                <button onclick="toggleLang()" class="px-4 py-2 rounded-xl text-sm flex items-center gap-2 btn-primary"><i data-lucide="globe" class="w-4 h-4"></i> ${state.lang==='id'?'Bahasa Indonesia':'English'}</button>
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-400/20 pt-4">
+                <div><p class="font-semibold text-sm">${state.darkMode?t.darkMode:t.lightMode}</p><p class="text-xs opacity-75">Gradasi biru muda ↔ merah muda</p></div>
+                <button onclick="toggleDark()" class="px-4 py-2 rounded-xl text-sm bg-slate-800 text-white dark:bg-white dark:text-slate-900 flex items-center gap-2"><i data-lucide="${state.darkMode?'sun':'moon'}" class="w-4 h-4"></i> ${state.darkMode?t.lightMode:t.darkMode}</button>
+              </div>
+            </div>
+          `;
+      }
+    }
+
+    // =========================================================================
+    // AKSI & EVENT HANDLERS
+    // =========================================================================
+    function setMenu(id) { state.activeMenu = id; state.mobileMenuOpen = false; render(); }
+    function toggleLang() { state.lang = state.lang === 'id' ? 'en' : 'id'; render(); }
+    function toggleDark() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      render();
+    }
+    function toggleMobileMenu() { state.mobileMenuOpen = !state.mobileMenuOpen; render(); }
+    function addProta() {
+      state.prota.push({ id: Date.now(), semester: 1, element: 'Elemen Baru', tp: 'Tujuan pembelajaran baru', jp: 8 });
+      render();
+    }
+    function addQuestion() {
+      state.questions.push({ id: 'q-' + Date.now(), subject: state.profile.subject, phase: 'E', tp: 'Umum', level: 'C3', type: 'pg', text: 'Tulis pertanyaan baru di sini...', key: 'A' });
+      render();
+    }
+    function generateModulAI() {
+      state.modulData.pemahamanBermakna = state.modulFormat === 'deep_learning'
+        ? '[Deep Learning - Meaningful] Siswa tidak hanya menghafal rumus eksponen, tetapi mengalami langsung pemodelan pertumbuhan eksponensial melalui eksplorasi data nyata.'
+        : 'Memahami konsep eksponen memudahkan penyelesaian masalah pertumbuhan, peluruhan, dan notasi ilmiah secara efisien.';
+      state.modulData.pertanyaanPemantik = state.modulFormat === 'deep_learning'
+        ? 'Bagaimana cara memprediksi jumlah pengguna media sosial 5 tahun mendatang jika pertumbuhannya berlipat ganda setiap tahun?'
+        : 'Mengapa ilmuwan menggunakan notasi pangkat untuk menuliskan jarak bumi ke matahari?';
+      state.modulData.inti = state.modulFormat === 'deep_learning'
+        ? '1. Mindful: Siswa melakukan eksperimen pelipatan kertas & mencatat pola.\n2. Meaningful: Diskusi kelompok menghubungkan pola ke masalah bunga majemuk.\n3. Joyful: Tantangan gamifikasi kartu pasangan sifat eksponen & presentasi interaktif.'
+        : '1. Orientasi masalah kontekstual.\n2. Diskusi kelompok mengerjakan LKPD.\n3. Presentasi dan umpan balik sejawat.\n4. Penguatan konsep oleh guru.';
+      render();
+      showToast('Konten Modul Ajar berhasil disusun otomatis!');
+    }
+    function downloadProtaCSV() {
+      exportToCSV('Prota_PerangkatAjar.csv', ['Semester','Elemen','Tujuan Pembelajaran','Alokasi JP'], state.prota.map(p => [p.semester, p.element, p.tp, p.jp]));
+    }
+    function downloadProtaHTML() {
+      const total = state.prota.reduce((a, b) => a + Number(b.jp || 0), 0);
+      const rows = state.prota.map(p => `<tr><td class="text-center">${p.semester}</td><td>${escapeHtml(p.element)}</td><td>${escapeHtml(p.tp)}</td><td class="text-center">${p.jp}</td></tr>`).join('');
+      exportToHTML('Prota_PerangkatAjar.html', 'PROGRAM TAHUNAN (PROTA)', `<table><thead><tr><th class="text-center">Semester</th><th>Elemen / Materi</th><th>Tujuan Pembelajaran (TP)</th><th class="text-center">JP</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="3" style="text-align:right">Total Alokasi Waktu Tahunan:</th><th class="text-center">${total} JP</th></tr></tfoot></table>`);
+      showToast('File HTML Prota berhasil diunduh!');
+    }
+    function downloadPromesHTML() {
+      const head = state.calendarMonths.map(m => `<th class="text-center">${m.month}<br>(${Math.max(0, m.totalWeeks - m.nonEffective)} mgg)</th>`).join('');
+      const rows = state.prota.filter(p => p.semester === 1).map((r, i) => {
+        const cells = state.calendarMonths.map((m, mi) => `<td class="text-center">${((i===0&&mi<=1)||(i===1&&(mi===2||mi===3))||(i===2&&mi>=4)) ? Math.ceil(r.jp/2)+' JP' : '-'}</td>`).join('');
+        return `<tr><td>${escapeHtml(r.tp)}</td><td class="text-center">${r.jp}</td>${cells}</tr>`;
+      }).join('');
+      exportToHTML('Promes_PerangkatAjar.html', 'PROGRAM SEMESTER (PROMES) - SEMESTER 1', `<table><thead><tr><th>Tujuan Pembelajaran (TP)</th><th class="text-center">JP</th>${head}</tr></thead><tbody>${rows}</tbody></table>`);
+      showToast('File HTML Promes berhasil diunduh!');
+    }
+    function downloadAtpHTML() {
+      const rows = state.cpList.map(c => `<tr><td>${c.code}</td><td>${c.element}</td><td>${escapeHtml(c.text)}</td><td class="text-center">${c.source}</td></tr>`).join('');
+      exportToHTML('ATP_PerangkatAjar.html', 'PEMETAAN ALUR TUJUAN PEMBELAJARAN (ATP)', `<table><thead><tr><th>Kode</th><th>Elemen</th><th>Capaian Pembelajaran (CP)</th><th class="text-center">Sumber</th></tr></thead><tbody>${rows}</tbody></table>`);
+      showToast('File HTML ATP berhasil diunduh!');
+    }
+    function downloadModulHTML() {
+      const m = state.modulData;
+      const body = Object.entries({
+        'Topik / Materi Pokok': m.topik, 'Alokasi Waktu': m.alokasi, 'Model Pembelajaran': m.model,
+        'Dimensi Profil Lulusan / Pancasila': m.profilLulusan, 'Kompetensi Awal': m.kompetensiAwal,
+        'Pemahaman Bermakna': m.pemahamanBermakna, 'Pertanyaan Pemantik': m.pertanyaanPemantik,
+        'Kegiatan Pendahuluan': m.pembuka, 'Kegiatan Inti': m.inti, 'Kegiatan Penutup & Refleksi': m.penutup,
+        'Rancangan Asesmen': m.asesmen
+      }).map(([k, v]) => `<div class="section"><strong>${k}</strong><p>${escapeHtml(v).replace(/\n/g,'<br>')}</p></div>`).join('');
+      exportToHTML('ModulAjar_PerangkatAjar.html', `MODUL AJAR (${state.modulFormat.toUpperCase()})`, body);
+      showToast('File HTML Modul Ajar berhasil diunduh!');
+    }
+    function downloadBahanHTML() {
+      const b = state.bahanAjar;
+      const body = `<div class="section"><strong>Judul</strong><p>${escapeHtml(b.judul)}</p></div><div class="section"><strong>Ringkasan Materi</strong><p>${escapeHtml(b.ringkasan).replace(/\n/g,'<br>')}</p></div><div class="section"><strong>LKPD</strong><p>${escapeHtml(b.lkpd).replace(/\n/g,'<br>')}</p></div><div class="section"><strong>Referensi</strong><p>${escapeHtml(b.bacaan)}</p></div>`;
+      exportToHTML('BahanAjar_PerangkatAjar.html', 'BAHAN AJAR', body);
+      showToast('File HTML Bahan Ajar berhasil diunduh!');
+    }
+    function downloadNilaiCSV() {
+      const w = state.weights;
+      exportToCSV('Daftar_Nilai_SMA.csv', ['NIS','Nama Siswa','Formatif','Sumatif','PTS','PAS','Nilai Akhir'],
+        state.students.map(s => [s.nis, s.name, s.formatif, s.sumatif, s.pts, s.pas, ((s.formatif*w.formatif+s.sumatif*w.sumatif+s.pts*w.pts+s.pas*w.pas)/100).toFixed(1)])
+      );
+    }
+    function downloadNilaiHTML() {
+      const w = state.weights;
+      const rows = state.students.map(s => {
+        const na = ((s.formatif*w.formatif+s.sumatif*w.sumatif+s.pts*w.pts+s.pas*w.pas)/100).toFixed(1);
+        return `<tr><td>${s.nis}</td><td>${escapeHtml(s.name)}</td><td class="text-center">${s.formatif}</td><td class="text-center">${s.sumatif}</td><td class="text-center">${s.pts}</td><td class="text-center">${s.pas}</td><td class="text-center"><strong>${na}</strong></td><td class="text-center">${Number(na)>=75?'Tercapai':'Remedial'}</td></tr>`;
+      }).join('');
+      exportToHTML('DaftarNilai_PerangkatAjar.html', 'DAFTAR NILAI SISWA', `<table><thead><tr><th>NIS</th><th>Nama Siswa</th><th class="text-center">Formatif</th><th class="text-center">Sumatif</th><th class="text-center">PTS</th><th class="text-center">PAS</th><th class="text-center">Nilai Akhir</th><th class="text-center">Status TP</th></tr></thead><tbody>${rows}</tbody></table>`);
+      showToast('File HTML Daftar Nilai berhasil diunduh!');
+    }
+
+    // =========================================================================
+    // MAIN RENDER
+    // =========================================================================
+    function render() {
+      const menuItems = getMenuItems();
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <aside class="hidden lg:flex flex-col w-64 shrink-0 p-4 m-4 rounded-3xl glass-card h-[calc(100vh-2rem)] sticky top-4">
+          <div class="flex items-center gap-2.5 px-2 pb-4 border-b border-slate-400/20">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#5BB5F0] to-[#FF7BAC] flex items-center justify-center text-white font-bold shadow">P</div>
+            <div><h1 class="font-bold text-sm leading-tight">${APP_CONFIG.name}</h1><p class="text-[11px] opacity-70">Kurikulum Merdeka</p></div>
+          </div>
+          <nav class="flex-1 overflow-y-auto py-3 space-y-1">
+            ${menuItems.map(item => `
+              <button onclick="setMenu('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all ${state.activeMenu===item.id ? 'bg-gradient-to-r from-[#5BB5F0] to-[#FF7BAC] text-white font-semibold shadow-sm' : 'hover:bg-white/25 dark:hover:bg-white/10 opacity-85'}">
+                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">${item.label}</span>
+              </button>
+            `).join('')}
+          </nav>
+          <div class="pt-3 border-t border-slate-400/20 flex gap-2">
+            <button onclick="toggleLang()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-white/30 dark:bg-white/10 hover:bg-white/50 flex items-center justify-center gap-1"><i data-lucide="globe" class="w-3.5 h-3.5"></i> ${state.lang.toUpperCase()}</button>
+            <button onclick="toggleDark()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-white/30 dark:bg-white/10 hover:bg-white/50 flex items-center justify-center gap-1"><i data-lucide="${state.darkMode?'sun':'moon'}" class="w-3.5 h-3.5"></i> ${state.darkMode?'Light':'Dark'}</button>
+          </div>
+        </aside>
+
+        <header class="lg:hidden flex items-center justify-between p-4 m-3 mb-0 rounded-2xl glass-card sticky top-3 z-40">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#5BB5F0] to-[#FF7BAC] flex items-center justify-center text-white font-bold">P</div>
+            <span class="font-bold text-sm">${APP_CONFIG.name}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleLang()" class="p-2 rounded-xl bg-white/30 dark:bg-white/10 text-xs font-bold">${state.lang.toUpperCase()}</button>
+            <button onclick="toggleDark()" class="p-2 rounded-xl bg-white/30 dark:bg-white/10"><i data-lucide="${state.darkMode?'sun':'moon'}" class="w-4 h-4"></i></button>
+            <button onclick="toggleMobileMenu()" class="p-2 rounded-xl bg-white/30 dark:bg-white/10"><i data-lucide="${state.mobileMenuOpen?'x':'menu'}" class="w-5 h-5"></i></button>
+          </div>
+        </header>
+
+        ${state.mobileMenuOpen ? `
+          <div class="lg:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm p-4" onclick="toggleMobileMenu()">
+            <div class="w-72 max-h-[85vh] overflow-y-auto rounded-3xl p-4 glass-card" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-400/20">
+                <span class="font-bold">${APP_CONFIG.name}</span>
+                <button onclick="toggleMobileMenu()"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <div class="space-y-1">
+                ${menuItems.map(item => `
+                  <button onclick="setMenu('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm ${state.activeMenu===item.id?'bg-gradient-to-r from-[#5BB5F0] to-[#FF7BAC] text-white font-semibold':''}">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i> ${item.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <main class="flex-1 p-4 lg:p-6 overflow-x-hidden pb-20 lg:pb-6">
+          ${renderPageContent()}
+        </main>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    render();
+  </script>
+</body>
+</html>
